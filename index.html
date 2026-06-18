@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LabReportAI</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f0f2f5; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); overflow: hidden; }
+        header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 25px; text-align: center; }
+        .upload-area { padding: 40px; text-align: center; }
+        input[type="file"] { margin: 15px 0; }
+        button { background: #4a6cf7; color: white; border: none; padding: 14px 32px; font-size: 17px; border-radius: 8px; cursor: pointer; }
+        button:hover { background: #3b5ad9; }
+        .results { padding: 30px; display: none; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { padding: 14px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #f8f9fa; }
+        .success { color: #28a745; font-size: 1.2em; }
+        pre { background: #f8f9fa; padding: 18px; border-radius: 8px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧪 LabReportAI - OCR + NER</h1>
+            <p>Professional Lab Report Extractor</p>
+        </header>
+        
+        <div class="upload-area">
+            <form id="uploadForm">
+                <input type="file" id="fileInput" name="file" accept=".pdf,.jpg,.jpeg,.png" required><br><br>
+                <button type="submit">🚀 Extract Lab Values</button>
+            </form>
+        </div>
+
+        <div id="results" class="results">
+            <h2 class="success">✅ Extraction Completed Successfully</h2>
+            <div id="tableContainer"></div>
+            <h3>Raw Text Preview:</h3>
+            <pre id="rawPreview"></pre>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const res = await fetch('/upload', { method: 'POST', body: formData });
+            const result = await res.json();
+            
+            document.getElementById('results').style.display = 'block';
+            
+            let html = `<table><tr><th>Parameter</th><th>Value</th></tr>`;
+            Object.entries(result.extracted).forEach(([key, val]) => {
+                html += `<tr><td><strong>${key}</strong></td><td>${val}</td></tr>`;
+            });
+            html += `</table>`;
+            document.getElementById('tableContainer').innerHTML = html;
+            document.getElementById('rawPreview').textContent = result.raw_preview;
+        });
+    </script>
+</body>
+</html>
